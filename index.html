@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HAMEED ULLAH Advanced HTML Editor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.jsdelivr.net/npm/htmlhint@0.15.3/dist/htmlhint.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.14.9/js/lib/beautify-html.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 🔥 LOADER STYLE */
+    #loader {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 80px;
+      height: 80px;
+      border: 6px solid #ddd;
+      border-top: 6px solid orange;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px rgba(255,165,0,0.5);
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    #loader h2 {
+      color: orange;
+      letter-spacing: 2px;
+    }
+
+    /* 🔻 MAIN CONTENT HIDDEN INITIALLY */
+    .container {
+      display: none;
+      background: #fff;
+      margin: 40px auto;
+      width: 95%;
+      max-width: 650px;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: bold;
+      background: linear-gradient(270deg, #ff0000, #ffcc00, #00ffcc, #0066ff, #cc00ff);
+      background-size: 800% 800%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: colorMove 6s ease infinite;
+    }
+
+    @keyframes colorMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      resize: vertical;
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .result-card {
+      margin-top: 20px;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 15px;
+      background: #f9f9f9;
+    }
+
+    iframe {
+      width: 100%;
+      height: 200px;
+      border-radius: 10px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .error { color: red; }
+    .success { color: green; }
+
+    .whatsapp-btn {
+      display: block;
+      margin-top: 15px;
+      padding: 12px;
+      text-align: center;
+      background: #25D366;
+      color: white;
+      font-weight: bold;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🔥 LOADER -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <h2>HAMEED ULLAH ADVANCE HTML EDITOR </h2>
+  </div>
+
+  <!-- 🔻 MAIN CONTENT -->
+  <div class="container" id="mainContent">
+    <h2>⚡ HAMEED ULLAH Advanced HTML Editor</h2>
+
+    <textarea id="codeInput" placeholder="Paste your HTML code here..."></textarea>
+
+    <button class="btn" onclick="runCode()">START</button>
+    <button class="btn" onclick="detectErrors()">AUTO ERROR DETECTOR</button>
+    <button class="btn" onclick="fixErrors()">START FIX ERROR</button>
+
+    <div class="result-card">
+      <h3>Live Preview:</h3>
+      <iframe id="preview"></iframe>
+    </div>
+
+    <div class="result-card">
+      <h3>Errors:</h3>
+      <div id="errorBox">No errors detected.</div>
+    </div>
+
+    <footer>Powered by HAMEED-ULLAH</footer>
+
+    <a href="https://whatsapp.com/channel/0029Vb7v80n72WTshGXMjm2x" target="_blank" class="whatsapp-btn">
+      Join My WhatsApp Channel
+    </a>
+  </div>
+
+  <script>
+    // 🔥 LOADER CONTROL
+    window.onload = function() {
+      setTimeout(() => {
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("mainContent").style.display = "block";
+      }, 2000); // 2 sec loader
+    };
+
+    function runCode() {
+      const code = document.getElementById("codeInput").value;
+      const preview = document.getElementById("preview").contentWindow.document;
+      preview.open();
+      preview.write(code);
+      preview.close();
+    }
+
+    function detectErrors() {
+      const code = document.getElementById("codeInput").value;
+      const rules = {
+        'tag-pair': true,
+        'tagname-lowercase': true,
+        'attr-value-double-quotes': true,
+        'id-unique': true
+      };
+
+      const messages = HTMLHint.verify(code, rules);
+      const errorBox = document.getElementById("errorBox");
+
+      if (messages.length > 0) {
+        errorBox.innerHTML = messages.map(msg =>
+          `<div class='error'>⚠ Line ${msg.line}: ${msg.message}</div>`
+        ).join("");
+      } else {
+        errorBox.innerHTML = "<div class='success'>✅ No errors found!</div>";
+      }
+    }
+
+    function fixErrors() {
+      let code = document.getElementById("codeInput").value;
+
+      const fixedCode = html_beautify(code, {
+        indent_size: 2
+      });
+
+      document.getElementById("codeInput").value = fixedCode;
+      runCode();
+      detectErrors();
+    }
+  </script>
+
+</body>
+</html>
